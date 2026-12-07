@@ -82,5 +82,5 @@ jobs:
         uses: docker/build-push-action@v6
         with: { context: ., file: Dockerfile.web, push: false, tags: "thalifit-web:ci" }
       - name: Scan backend image for vulnerabilities
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with: { image-ref: "thalifit-backend:ci", severity: "CRITICAL,HIGH", ignore-unfixed: true, exit-code: "1" }
