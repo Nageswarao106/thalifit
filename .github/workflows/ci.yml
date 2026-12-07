@@ -74,7 +74,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Build backend image
         uses: docker/build-push-action@v6
         with: { context: ., file: Dockerfile.backend, push: false, load: true, tags: "thalifit-backend:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
