@@ -5,7 +5,7 @@
 | PostgreSQL | **Neon** | 1 GB storage per project, scales to zero, no expiry |
 | Backend (gateway + 4 services) | **Render** web service (Docker) | 750 instance-hours/month per workspace; **sleeps after 15 min idle, ~1 min cold start** |
 | Web app | **Vercel** (Hobby) | Next.js native |
-| Email | Resend / Brevo SMTP | Free daily quota |
+| Email | **Brevo** HTTPS API | 300 emails/day free. Render free services block SMTP ports, so use the API, not SMTP |
 | SMS OTP | MSG91 (India) | Paid per SMS, needs DLT registration; leave `SMS_PROVIDER=disabled` until ready |
 | Redis (optional) | Upstash | Only needed when you run more than one backend instance |
 
@@ -31,7 +31,7 @@ Ed25519 signing keys from the seed. (Alternatively set `JWT_PRIVATE_KEY`/`JWT_PU
 2. Fill the `sync: false` variables:
    - `DATABASE_URL` (Neon)
    - `APP_URL` and `ALLOWED_ORIGINS` = your Vercel URL, e.g. `https://thalifit.vercel.app`
-   - `SMTP_URL`, `EMAIL_FROM` (verified sender domain)
+   - `BREVO_API_KEY`, `EMAIL_FROM` (a sender verified in Brevo)
    - `GOOGLE_CLIENT_ID` (optional, see step 6)
 3. Deploy. Check `https://<service>.onrender.com/readyz` returns `{"status":"ready"}`.
 

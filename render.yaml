@@ -33,11 +33,11 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: EMAIL_PROVIDER
-        value: smtp
-      - key: SMTP_URL
-        sync: false # e.g. smtps://resend:<API_KEY>@smtp.resend.com:465
+        value: brevo # HTTPS email API — Render free web services block SMTP ports 25/465/587
+      - key: BREVO_API_KEY
+        sync: false # Brevo → SMTP & API → API keys (free: 300 emails/day)
       - key: EMAIL_FROM
-        sync: false
+        sync: false # must be a sender verified in Brevo, e.g. ThaliFit <you@gmail.com>
       - key: SMS_PROVIDER
         value: disabled # set msg91 + MSG91_* once your DLT template is approved
       - key: GOOGLE_CLIENT_ID

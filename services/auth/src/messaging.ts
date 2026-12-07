@@ -21,7 +21,10 @@ export interface SmsSender {
 /** In-memory providers are used by automated tests. */
 export class MemoryMailer implements Mailer {
   readonly sent: EmailMessage[] = [];
+  /** Simulate a provider outage in tests. */
+  failing = false;
   async send(msg: EmailMessage) {
+    if (this.failing) throw new Error("simulated email outage");
     this.sent.push(msg);
   }
 }
@@ -32,11 +35,48 @@ export class MemorySms implements SmsSender {
   }
 }
 
+/** Parse `Name <email@x>` or a bare address. */
+export function parseFrom(from: string): { name?: string; email: string } {
+  const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(from);
+  return m ? { name: m[1] || undefined, email: m[2]!.trim() } : { email: from.trim() };
+}
+
+/**
+ * Brevo transactional email over HTTPS (port 443). Works on hosts that block
+ * outbound SMTP ports (e.g. Render free web services).
+ */
+export function brevoMailer(apiKey: string, from: string, fetchImpl: typeof fetch = fetch): Mailer {
+  const sender = parseFrom(from);
+  return {
+    async send(msg) {
+      const res = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        signal: AbortSignal.timeout(10_000),
+        headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender, to: [{ email: msg.to }], subject: msg.subject, htmlContent: msg.html, textContent: msg.text }),
+      });
+      if (!res.ok) {
+        const detail = (await res.text().catch(() => "")).slice(0, 300);
+        throw new Error(`Brevo responded ${res.status}: ${detail}`);
+      }
+    },
+  };
+}
+
 export function createMailer(cfg: AuthConfig, log: FastifyBaseLogger): Mailer {
   if (cfg.EMAIL_PROVIDER === "memory") return new MemoryMailer();
+  if (cfg.EMAIL_PROVIDER === "brevo") {
+    if (!cfg.BREVO_API_KEY) throw new Error("BREVO_API_KEY is required when EMAIL_PROVIDER=brevo");
+    return brevoMailer(cfg.BREVO_API_KEY, cfg.EMAIL_FROM);
+  }
   if (cfg.EMAIL_PROVIDER === "smtp") {
     if (!cfg.SMTP_URL) throw new Error("SMTP_URL is required when EMAIL_PROVIDER=smtp");
-    const transport = nodemailer.createTransport(cfg.SMTP_URL);
+    // Fail fast (not after a 2-minute hang) when a host blocks SMTP ports.
+    const url = new URL(cfg.SMTP_URL);
+    for (const [k, v] of [["connectionTimeout", "10000"], ["greetingTimeout", "10000"], ["socketTimeout", "15000"]] as const) {
+      if (!url.searchParams.has(k)) url.searchParams.set(k, v);
+    }
+    const transport = nodemailer.createTransport(url.toString());
     return {
       async send(msg) {
         await transport.sendMail({ from: cfg.EMAIL_FROM, ...msg });

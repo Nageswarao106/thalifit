@@ -98,6 +98,16 @@ export async function authRoutes(app: FastifyInstance, ctx: AuthContext) {
     return token;
   }
 
+  /** Deliver an email or fail with a clear, retryable error (never a generic 500). */
+  async function sendMail(req: FastifyRequest, msg: Parameters<typeof ctx.mailer.send>[0]) {
+    try {
+      await ctx.mailer.send(msg);
+    } catch (err) {
+      req.log.error({ err, to: maskIdentifier(msg.to) }, "email delivery failed");
+      throw new AppError(503, "EMAIL_UNAVAILABLE", "We couldn't send the email just now. Please try again in a few minutes.");
+    }
+  }
+
   function requireConsentForNewUser(body: { acceptTerms?: boolean; ageConfirmed18?: boolean }) {
     if (body.acceptTerms !== true || body.ageConfirmed18 !== true) {
       throw new AppError(400, "CONSENT_REQUIRED", "Please confirm you are 18+ and accept the Terms and Privacy Policy to create an account.");
@@ -117,8 +127,14 @@ export async function authRoutes(app: FastifyInstance, ctx: AuthContext) {
     const r = ctx.reqCtx(req);
     const existing = await repo.userByEmail(pool, body.email);
     if (existing) {
-      // Do not reveal whether the email is registered; notify the real owner instead.
-      await ctx.mailer.send(emails.alreadyRegistered(body.email, `${config.APP_URL}/login`)).catch((err) => req.log.warn({ err }, "mail failed"));
+      // Same response either way so the endpoint never reveals whether an email is registered.
+      if (!existing.email_verified_at && existing.password_hash) {
+        // Earlier sign-up whose verification email never arrived: send a fresh link.
+        const token = await createVerificationToken(pool, existing.id, "email_verify", 24 * 60);
+        await sendMail(req, emails.verify(body.email, existing.name, `${config.APP_URL}/verify-email?token=${encodeURIComponent(token)}`));
+      } else {
+        await sendMail(req, emails.alreadyRegistered(body.email, `${config.APP_URL}/login`));
+      }
       return reply.status(202).send({ status: "verification_sent" });
     }
     const passwordHash = await hashPassword(body.password);
@@ -137,7 +153,7 @@ export async function authRoutes(app: FastifyInstance, ctx: AuthContext) {
     });
     if (token) {
       const link = `${config.APP_URL}/verify-email?token=${encodeURIComponent(token.token)}`;
-      await ctx.mailer.send(emails.verify(body.email, body.name, link));
+      await sendMail(req, emails.verify(body.email, body.name, link));
     }
     return reply.status(202).send({ status: "verification_sent" });
   });
@@ -166,7 +182,7 @@ export async function authRoutes(app: FastifyInstance, ctx: AuthContext) {
     const user = await repo.userByEmail(pool, email);
     if (user && !user.email_verified_at) {
       const token = await createVerificationToken(pool, user.id, "email_verify", 24 * 60);
-      await ctx.mailer.send(emails.verify(email, user.name, `${config.APP_URL}/verify-email?token=${encodeURIComponent(token)}`));
+      await sendMail(req, emails.verify(email, user.name, `${config.APP_URL}/verify-email?token=${encodeURIComponent(token)}`));
     }
     return reply.status(202).send({ status: "verification_sent" });
   });
@@ -410,7 +426,7 @@ export async function authRoutes(app: FastifyInstance, ctx: AuthContext) {
     const user = await repo.userByEmail(pool, email);
     if (user && user.status === "active") {
       const token = await createVerificationToken(pool, user.id, "password_reset", 60);
-      await ctx.mailer.send(emails.reset(email, `${config.APP_URL}/reset-password?token=${encodeURIComponent(token)}`));
+      await sendMail(req, emails.reset(email, `${config.APP_URL}/reset-password?token=${encodeURIComponent(token)}`));
       await repo.audit(pool, user.id, "password_reset_requested", ctx.reqCtx(req));
     }
     return reply.status(202).send({ status: "reset_sent_if_account_exists" });

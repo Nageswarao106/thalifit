@@ -115,6 +115,26 @@ describe("email signup & login", () => {
   });
 });
 
+describe("email delivery failures", () => {
+  it("returns a clear retryable error, and a retry sends a fresh verification link", async () => {
+    mailer.failing = true;
+    const payload = { name: "Nageswara", email: "retry@example.com", password: "Pesarattu-2026", acceptTerms: true, ageConfirmed18: true };
+    const first = await app.inject({ method: "POST", url: "/v1/auth/signup", payload });
+    mailer.failing = false;
+    expect(first.statusCode).toBe(503);
+    expect(first.json().error.code).toBe("EMAIL_UNAVAILABLE");
+    expect(mailer.sent).toHaveLength(0);
+
+    const retry = await app.inject({ method: "POST", url: "/v1/auth/signup", payload });
+    expect(retry.statusCode).toBe(202);
+    expect(mailer.sent[0]!.subject).toMatch(/Verify/);
+    const verify = await app.inject({ method: "POST", url: "/v1/auth/verify-email", payload: { token: tokenFrom(mailer.sent[0]!.text) } });
+    expect(verify.statusCode).toBe(200);
+    const login = await app.inject({ method: "POST", url: "/v1/auth/login", payload: { email: payload.email, password: payload.password } });
+    expect(login.statusCode).toBe(200);
+  });
+});
+
 describe("sessions", () => {
   it("rotates refresh tokens and detects reuse", async () => {
     const { jar } = await signupAndVerify("rotate@example.com");

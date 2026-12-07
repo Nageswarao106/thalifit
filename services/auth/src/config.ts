@@ -17,7 +17,8 @@ export const authEnvSchema = baseEnvSchema.extend({
   COOKIE_SECURE: boolFromString.optional(),
   COOKIE_DOMAIN: z.string().optional(),
   GOOGLE_CLIENT_ID: z.string().optional(),
-  EMAIL_PROVIDER: z.enum(["console", "smtp", "memory"]).default("console"),
+  EMAIL_PROVIDER: z.enum(["console", "smtp", "brevo", "memory"]).default("console"),
+  BREVO_API_KEY: z.string().optional(),
   SMTP_URL: z.string().optional(),
   EMAIL_FROM: z.string().default("ThaliFit <no-reply@thalifit.app>"),
   SMS_PROVIDER: z.enum(["console", "msg91", "twilio", "memory", "disabled"]).default("console"),
@@ -37,7 +38,9 @@ export type AuthConfig = z.infer<typeof authEnvSchema> & { cookieSecure: boolean
 export function loadAuthConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig {
   const c = loadConfig(authEnvSchema, env);
   if (c.NODE_ENV === "production") {
-    if (c.EMAIL_PROVIDER !== "smtp") throw new Error("Invalid configuration: EMAIL_PROVIDER must be smtp in production");
+    if (c.EMAIL_PROVIDER !== "smtp" && c.EMAIL_PROVIDER !== "brevo") {
+      throw new Error("Invalid configuration: EMAIL_PROVIDER must be smtp or brevo in production");
+    }
     if (c.SMS_PROVIDER === "console" || c.SMS_PROVIDER === "memory") {
       throw new Error("Invalid configuration: SMS_PROVIDER must be msg91, twilio or disabled in production");
     }
