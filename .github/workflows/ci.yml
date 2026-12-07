@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck & unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm -r typecheck
+      - run: pnpm test
+      - name: Dependency audit (high & critical)
+        run: pnpm audit --prod --audit-level high
+
+  integration:
+    name: Integration & end-to-end API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/thalifit_test
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/thalifit_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: psql postgres://postgres:postgres@localhost:5432/postgres -c "CREATE DATABASE thalifit_test"
+      - run: pnpm test:integration
+      - run: pnpm build:services
+      - run: pnpm test:e2e
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @thalifit/web build
+        env: { NEXT_TELEMETRY_DISABLED: "1" }
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    needs: [quality, integration]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with: { context: ., file: Dockerfile.backend, push: false, load: true, tags: "thalifit-backend:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with: { context: ., file: Dockerfile.web, push: false, tags: "thalifit-web:ci" }
+      - name: Scan backend image for vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with: { image-ref: "thalifit-backend:ci", severity: "CRITICAL,HIGH", ignore-unfixed: true, exit-code: "1" }

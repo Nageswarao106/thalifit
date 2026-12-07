@@ -1,0 +1,46 @@
+# syntax=docker/dockerfile:1.7
+# ─────────────────────────────────────────────────────────────────────────────
+# Backend image. One image, two run modes:
+#   SERVICE=all      → supervisor runs auth, food, planner, progress on loopback
+#                      and the gateway on $PORT (free-tier, single instance)
+#   SERVICE=<name>   → runs exactly one service (scale each independently)
+# ─────────────────────────────────────────────────────────────────────────────
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-slim AS build
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
+RUN corepack enable
+WORKDIR /repo
+# Install with only manifests first for better layer caching
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY packages/shared/package.json packages/shared/
+COPY packages/core/package.json packages/core/
+COPY packages/catalog/package.json packages/catalog/
+COPY services/auth/package.json services/auth/
+COPY services/food/package.json services/food/
+COPY services/planner/package.json services/planner/
+COPY services/progress/package.json services/progress/
+COPY services/gateway/package.json services/gateway/
+COPY apps/web/package.json apps/web/
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter "./services/**..."
+COPY tsconfig.base.json ./
+COPY packages packages
+COPY services services
+RUN pnpm -r --filter "./services/*" build
+# Self-contained production folder per service (bundled dist + prod node_modules)
+RUN for s in auth food planner progress gateway; do \
+      pnpm --filter "./services/$s" deploy --prod --legacy "/out/services/$s" && \
+      rm -rf "/out/services/$s/src" "/out/services/$s/test"; \
+    done
+
+FROM node:${NODE_VERSION}-slim AS runtime
+ENV NODE_ENV=production PORT=8080 SERVICE=all
+WORKDIR /app
+COPY --from=build --chown=node:node /out/services ./services
+COPY --chown=node:node scripts/run-services.mjs scripts/start-backend.mjs ./scripts/
+COPY --chown=node:node docker/entrypoint.sh ./entrypoint.sh
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+ENTRYPOINT ["/bin/sh", "/app/entrypoint.sh"]

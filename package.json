@@ -1,0 +1,54 @@
+{
+  "name": "thalifit",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "ThaliFit — personalised Indian nutrition & fitness platform (microservices)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-all.mjs",
+    "dev:web": "pnpm --filter @thalifit/web dev",
+    "build": "pnpm -r --filter './services/*' build && pnpm --filter @thalifit/web build",
+    "build:services": "pnpm -r --filter './services/*' build",
+    "start:backend": "node scripts/start-backend.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "node scripts/e2e-api.mjs",
+    "test:all": "vitest run",
+    "keys:generate": "node scripts/setup-dev.mjs --force",
+    "init:env": "node scripts/setup-dev.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.23.1",
+    "eslint": "^9.17.0",
+    "exceljs": "^4.4.0",
+    "jose": "^5.10.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.4.2",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^3.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "@node-rs/argon2"
+    ],
+    "overrides": {
+      "postcss": "^8.5.23",
+      "uuid": "^11.1.1"
+    }
+  }
+}

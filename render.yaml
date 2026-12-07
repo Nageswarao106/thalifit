@@ -1,0 +1,46 @@
+# Render Blueprint — backend API (all microservices in one free-tier container).
+# Database: Neon (free, no expiry) — paste its connection string into DATABASE_URL.
+# Web app: deploy apps/web to Vercel (see docs/DEPLOYMENT.md).
+#
+# To scale later: duplicate this service per SERVICE (auth|food|planner|progress|gateway)
+# on paid "private service" instances and point the gateway's *_URL vars at them.
+services:
+  - type: web
+    name: thalifit-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.backend
+    plan: free
+    region: singapore # closest Render region to India
+    healthCheckPath: /readyz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVICE
+        value: all
+      - key: TRUST_PROXY
+        value: "2" # Render load balancer + Vercel rewrite proxy
+      - key: DATABASE_URL
+        sync: false # Neon pooled connection string, ends with ?sslmode=require
+      - key: JWT_KEY_SEED
+        generateValue: true # Render creates a random secret; services derive their signing keys from it
+      - key: OTP_PEPPER
+        generateValue: true
+      - key: APP_URL
+        sync: false # e.g. https://thalifit.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false # same as APP_URL (comma-separate custom domains)
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: SMTP_URL
+        sync: false # e.g. smtps://resend:<API_KEY>@smtp.resend.com:465
+      - key: EMAIL_FROM
+        sync: false
+      - key: SMS_PROVIDER
+        value: disabled # set msg91 + MSG91_* once your DLT template is approved
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: REDIS_URL
+        sync: false # optional (Upstash free tier)
