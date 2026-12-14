@@ -17,7 +17,7 @@
     "@thalifit/core": "workspace:*",
     "@thalifit/shared": "workspace:*",
     "fastify": "^5.2.0",
-    "ioredis": "^5.4.2",
+    "ioredis": "^6.1.1",
     "jose": "^5.9.6",
     "nodemailer": "^10.6.4",
     "pg": "^8.13.1",
