@@ -16,10 +16,10 @@
     "@node-rs/argon2": "^2.0.2",
     "@thalifit/core": "workspace:*",
     "@thalifit/shared": "workspace:*",
-    "fastify": "^5.2.0",
+    "fastify": "^5.12.9",
     "ioredis": "^5.4.2",
     "jose": "^5.9.6",
-    "nodemailer": "^10.6.4",
+    "nodemailer": "^10.6.6",
     "pg": "^8.13.1",
     "pino": "^9.5.0",
     "zod": "^4.6.7"

@@ -15,7 +15,7 @@
     "@fastify/rate-limit": "^10.2.1",
     "@thalifit/core": "workspace:*",
     "@thalifit/shared": "workspace:*",
-    "fastify": "^5.2.0",
+    "fastify": "^5.12.9",
     "ioredis": "^5.4.2",
     "jose": "^5.9.6",
     "pg": "^8.13.1",
