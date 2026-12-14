@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.6",
+    "@tanstack/react-query": "^5.108.7",
     "@thalifit/core": "workspace:*",
     "next": "^15.5.29",
     "react": "^19.3.1",
