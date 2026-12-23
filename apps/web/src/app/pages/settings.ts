@@ -5,14 +5,14 @@ import { deviceLabel } from "../core/helpers";
 import { I18n } from "../core/i18n";
 import { Toasts } from "../core/toast";
 import type { Targets } from "../core/types";
-import { LanguageToggle, Modal, Spinner } from "../ui/basics";
+import { Modal, Spinner } from "../ui/basics";
 import { TargetsCard } from "../ui/food";
 import { ProfileSection, SECTIONS, draftFromProfile, draftToPayload, sectionValid, type ProfileDraft, type Section } from "../ui/profile";
 
 @Component({
   selector: "tf-settings",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LanguageToggle, Modal, Spinner, TargetsCard, ProfileSection],
+  imports: [Modal, Spinner, TargetsCard, ProfileSection],
   template: `
     <h1 class="mb-6 text-3xl font-black tracking-tight text-white">{{ i18n.t("set.title") }}</h1>
 
@@ -68,10 +68,6 @@ import { ProfileSection, SECTIONS, draftFromProfile, draftToPayload, sectionVali
     <section aria-labelledby="s2" class="mt-8 space-y-4">
       <h2 id="s2" class="eyebrow">{{ i18n.t("set.security") }}</h2>
       <div class="card space-y-6 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="font-extrabold text-white">{{ i18n.t("common.language") }}</h3>
-          <tf-lang />
-        </div>
         @if (me.data()?.email) {
           <form class="space-y-3" (submit)="$event.preventDefault(); changePassword()">
             <h3 class="font-extrabold text-white">{{ i18n.t("set.changePassword") }}</h3>

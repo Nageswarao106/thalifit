@@ -4,18 +4,17 @@ import { api, errorMessage, fieldErrors } from "../core/api";
 import { Data } from "../core/data";
 import { I18n } from "../core/i18n";
 import type { Targets } from "../core/types";
-import { LanguageToggle, Logo, Spinner } from "../ui/basics";
+import { Logo, Spinner } from "../ui/basics";
 import { TargetsCard } from "../ui/food";
 import { ProfileSection, SECTIONS, draftToPayload, emptyDraft, sectionValid, type ProfileDraft } from "../ui/profile";
 
 @Component({
   selector: "tf-onboarding",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Logo, LanguageToggle, Spinner, TargetsCard, ProfileSection],
+  imports: [Logo, Spinner, TargetsCard, ProfileSection],
   template: `<div class="min-h-screen">
-    <header class="mx-auto flex max-w-2xl items-center justify-between px-4 py-5">
+    <header class="mx-auto flex max-w-2xl items-center px-4 py-5">
       <tf-logo href="/onboarding" />
-      <tf-lang />
     </header>
     <main class="mx-auto max-w-2xl px-4 pb-16">
       @if (phase() === "result" || phase() === "building") {

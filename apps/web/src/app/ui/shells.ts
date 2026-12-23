@@ -16,16 +16,15 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/rou
 import { errorMessage } from "../core/api";
 import { Data } from "../core/data";
 import { I18n } from "../core/i18n";
-import { LanguageToggle, Logo, Spinner } from "./basics";
+import { Logo, Spinner } from "./basics";
 
 @Component({
   selector: "tf-auth-shell",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Logo, LanguageToggle],
+  imports: [Logo],
   template: `<div class="flex min-h-screen flex-col">
-    <header class="mx-auto flex w-full max-w-md items-center justify-between px-4 py-5">
+    <header class="mx-auto flex w-full max-w-md items-center px-4 py-5">
       <tf-logo />
-      <tf-lang />
     </header>
     <main class="mx-auto w-full max-w-md flex-1 px-4 pb-10">
       <div class="card p-6 sm:p-8">
@@ -147,7 +146,7 @@ const GEAR =
 @Component({
   selector: "tf-app-shell",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, LanguageToggle, Spinner],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Spinner],
   template: `@if (me.error() && !me.data()) {
       <div class="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
         <p class="text-sm text-slate-300">{{ errorText() }}</p>
@@ -173,7 +172,6 @@ const GEAR =
             }
           </nav>
           <div class="flex items-center gap-2">
-            <tf-lang />
             <a routerLink="/settings" routerLinkActive="border-gold-400! text-gold-300!" [attr.aria-label]="i18n.t('nav.settings')" class="rounded-xl border border-white/10 p-2 text-slate-300 hover:text-white">
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="gear" /></svg>
             </a>

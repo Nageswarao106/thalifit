@@ -14,7 +14,6 @@ import {
 } from "@angular/core";
 import { isPlatformBrowser } from "@angular/common";
 import { RouterLink } from "@angular/router";
-import { I18n } from "../core/i18n";
 import type { Food } from "../core/types";
 
 @Component({
@@ -57,31 +56,6 @@ export class Spinner {
 })
 export class Logo {
   readonly href = input("/");
-}
-
-@Component({
-  selector: "tf-lang",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div role="group" aria-label="Language" class="inline-flex rounded-xl border border-white/10 bg-navy-900/80 p-0.5 text-xs font-bold">
-    @for (l of langs; track l.id) {
-      <button
-        type="button"
-        (click)="i18n.setLocale(l.id)"
-        [attr.aria-pressed]="i18n.locale() === l.id"
-        class="rounded-lg px-2.5 py-1 transition"
-        [class]="i18n.locale() === l.id ? 'bg-gold-400 text-navy-950' : 'text-slate-300 hover:text-white'"
-      >
-        {{ l.label }}
-      </button>
-    }
-  </div>`,
-})
-export class LanguageToggle {
-  protected readonly i18n = inject(I18n);
-  protected readonly langs = [
-    { id: "en" as const, label: "English" },
-    { id: "hi" as const, label: "हिन्दी" },
-  ];
 }
 
 /** Accessible dialog: Escape closes, focus moves in and is restored on close. */

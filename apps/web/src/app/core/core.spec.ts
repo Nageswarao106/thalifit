@@ -21,11 +21,8 @@ describe("post-login redirect (open-redirect protection)", () => {
 });
 
 describe("translations", () => {
-  it("every entry has non-empty English and Hindi text", () => {
-    for (const [k, [en, hi]] of Object.entries(DICT)) {
-      expect(String(en).length, k).toBeGreaterThan(0);
-      expect(String(hi).length, k).toBeGreaterThan(0);
-    }
+  it("every entry has non-empty text", () => {
+    for (const [k, v] of Object.entries(DICT)) expect(v.length, k).toBeGreaterThan(0);
   });
   it("covers every option shown in onboarding", () => {
     const keys = new Set(Object.keys(DICT));

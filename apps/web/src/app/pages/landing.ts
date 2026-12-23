@@ -2,19 +2,18 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { DIET_TYPES } from "@thalifit/core";
 import { I18n } from "../core/i18n";
-import { LanguageToggle, Logo } from "../ui/basics";
+import { Logo } from "../ui/basics";
 
 @Component({
   selector: "tf-landing",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Logo, LanguageToggle],
+  imports: [RouterLink, Logo],
   template: `
     <header class="sticky top-0 z-30 border-b border-gold-500/20 bg-navy-950/80 backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <tf-logo />
         <nav class="flex items-center gap-2">
           <a href="#how" class="hidden rounded-full px-3 py-2 text-sm font-bold text-slate-300 hover:text-white md:inline-flex">{{ i18n.t("landing.how") }}</a>
-          <tf-lang class="hidden sm:inline-flex" />
           <a routerLink="/login" class="btn btn-dark btn-sm">{{ i18n.t("landing.login") }}</a>
           <a routerLink="/signup" class="btn btn-gold btn-sm">{{ i18n.t("ui.startFree") }}</a>
         </nav>
@@ -33,7 +32,6 @@ import { LanguageToggle, Logo } from "../ui/basics";
             <a routerLink="/signup" class="btn btn-gold btn-lg">{{ i18n.t("landing.cta") }} →</a>
             <span class="text-sm text-slate-400">{{ i18n.t("landing.free") }}</span>
           </div>
-          <tf-lang class="mt-6 sm:hidden" />
           <dl class="mt-10 grid max-w-lg grid-cols-4 gap-3">
             @for (s of stats; track s.label) {
               <div class="panel px-3 py-3 text-center">
@@ -136,7 +134,7 @@ export class LandingPage {
     { value: "370+", label: "ui.dishes" },
     { value: String(DIET_TYPES.length), label: "ui.diets" },
     { value: "80", label: "ui.exercises" },
-    { value: "2", label: "ui.languages" },
+    { value: "7", label: "ui.dayPlans" },
   ];
   protected readonly features = [
     { icon: "🍛", t: "landing.f1.t", d: "landing.f1.d" },
