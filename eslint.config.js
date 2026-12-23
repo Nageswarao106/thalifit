@@ -6,8 +6,7 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "**/node_modules/**",
-      "apps/web/.next/**",
-      "apps/web/next-env.d.ts",
+      "apps/web/.angular/**",
       "**/coverage/**",
     ],
   },
@@ -34,7 +33,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "apps/*/scripts/**/*.mjs"],
     rules: { "no-console": "off" },
   },
 );

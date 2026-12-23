@@ -1,0 +1,5 @@
+# Build output & caches
+/dist
+/.angular
+/out-tsc
+/coverage

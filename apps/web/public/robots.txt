@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /plan
+Disallow: /diary
+Disallow: /workouts
+Disallow: /progress
+Disallow: /foods
+Disallow: /settings
+Disallow: /onboarding

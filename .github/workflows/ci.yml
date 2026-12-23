@@ -65,7 +65,9 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @thalifit/web build
-        env: { NEXT_TELEMETRY_DISABLED: "1" }
+        env: { NG_CLI_ANALYTICS: "false" }
+      - name: CSP allows exactly the build's inline scripts
+        run: pnpm --filter @thalifit/web csp
 
   docker:
     name: Docker images

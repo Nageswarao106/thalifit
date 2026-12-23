@@ -4,7 +4,7 @@
 |---|---|---|
 | PostgreSQL | **Neon** | 1 GB storage per project, scales to zero, no expiry |
 | Backend (gateway + 4 services) | **Render** web service (Docker) | 750 instance-hours/month per workspace; **sleeps after 15 min idle, ~1 min cold start** |
-| Web app | **Vercel** (Hobby) | Next.js native |
+| Web app | **Vercel** (Hobby) | Static Angular build (public pages pre-rendered); config in `apps/web/vercel.json` |
 | Email | **Brevo** HTTPS API | 300 emails/day free. Render free services block SMTP ports, so use the API, not SMTP |
 | SMS OTP | MSG91 (India) | Paid per SMS, needs DLT registration; leave `SMS_PROVIDER=disabled` until ready |
 | Redis (optional) | Upstash | Only needed when you run more than one backend instance |
@@ -37,7 +37,8 @@ Ed25519 signing keys from the seed. (Alternatively set `JWT_PRIVATE_KEY`/`JWT_PU
 
 ## 5. Web (Vercel)
 1. **Add New Project** → import the repo → **Root Directory: `apps/web`** (Vercel detects pnpm workspaces).
-2. Environment variable: `GATEWAY_URL=https://<service>.onrender.com`. It is used at **build time** for the `/api` rewrite, so redeploy after changing it.
+2. Build settings come from `apps/web/vercel.json` (framework "Other", `pnpm build`, output `dist/browser`). The `/api/*` rewrite there points at the Render URL — change it if your backend URL differs.
+   The same file sets the security headers. Its Content-Security-Policy lists SHA-256 hashes of Angular's small inline bootstrap scripts instead of allowing `'unsafe-inline'`; CI fails if they drift (`pnpm --filter @thalifit/web csp`), and `pnpm --filter @thalifit/web csp:write` updates them after an Angular upgrade.
 3. Deploy. The browser only ever talks to your Vercel domain; cookies stay first-party.
 
 ## 6. Google sign-in (optional)
@@ -56,7 +57,7 @@ Point `thalifit.in` at Vercel and update `APP_URL` / `ALLOWED_ORIGINS` on Render
 - Set `SERVICE=gateway|auth|food|planner|progress` on separate Render **private services** (same image), and point the gateway's `AUTH_URL` / `FOOD_URL` / `PLANNER_URL` / `PROGRESS_URL` at them.
 - Add `REDIS_URL` so rate limits are shared across replicas.
 - Optionally give each service its own database by giving it its own `DATABASE_URL`. Services never read each other's tables.
-- Self-hosting: `Dockerfile.backend` and `Dockerfile.web` (build with `--build-arg GATEWAY_URL=...`).
+- Self-hosting: `Dockerfile.backend` and `Dockerfile.web` (run the web image with `-e GATEWAY_URL=...`; it serves the build with the same rewrites and headers as Vercel). Local production preview: `pnpm --filter @thalifit/web build && pnpm --filter @thalifit/web start`.
 
 ## Operations
 - Health: `/healthz` (liveness), `/readyz` (DB / upstream readiness).

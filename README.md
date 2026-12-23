@@ -10,7 +10,7 @@ Personalised **Indian** nutrition and fitness platform: calorie/protein/fibre ta
 - Microservices: API gateway + auth, food, planner and progress services, each owning its own Postgres schema
 
 ```
-browser ──► Next.js web (Vercel) ──/api/*──► Gateway ──► auth     (identity, sessions, profile, targets)
+browser ──► Angular web (Vercel) ──/api/*──► Gateway ──► auth     (identity, sessions, profile, targets)
                                                     ├──► food     (catalog, search, custom foods)
                                                     ├──► planner  (meal plans, diary, workouts, Excel)
                                                     └──► progress (weight, measurements, check-ins)
@@ -55,7 +55,7 @@ CI (GitHub Actions) runs all of the above, plus the web build, Docker image buil
 ## Repository layout
 
 ```
-apps/web            Next.js 15 app (App Router, React Query, Tailwind, en/hi)
+apps/web            Angular 22 app (standalone components, signals, SSR pre-rendering, Tailwind 4, en/hi)
 services/gateway    Edge: cookie→bearer, CSRF/origin checks, JWT pre-check, rate limits, routing, account orchestration
 services/auth       Identity, sessions, Google/OTP, profile & targets
 services/food       Food catalog (seeded), fuzzy search, custom foods, meal templates
